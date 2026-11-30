@@ -1,5 +1,12 @@
 # Cone of Plenty
 
+[![MasterRed](https://img.shields.io/badge/MasterRed-Play%20smarter%20%7C%20Know%20more-DB353A?labelColor=141416)](https://github.com/masterred92) ![WoW: Forever](https://img.shields.io/badge/WoW%3A%20Forever-Interface%2016001-C8A165?labelColor=141416) ![Independent developer](https://img.shields.io/badge/Independent-Developer-E7E7EA?labelColor=141416)
+
+**See Winter's Chill stacks and when to spend Cone of Cold.**
+
+[Download on CurseForge](https://www.curseforge.com/wow/addons/cone-of-plenty) · [Frost Mage Suite](https://github.com/masterred92/FrostMageSuite) · [All MasterRed addons](https://github.com/masterred92)
+
+
 A tiny Frost Mage box for **WoW: Forever** (Interface 16001). Version 1.0.1. Part of Kenny's Frost Suite, and it works alone.
 
 On Forever, Winter's Chill is a **Cone of Cold setup**, not a crit debuff. The talent's tooltip says Frostbolt and Fingers of
