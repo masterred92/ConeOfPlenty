@@ -57,7 +57,10 @@ local function now() return C.Clock() end
 local function hasTarget() return not UnitExists or UnitExists("target") == true end
 
 -- ---------- detection ----------
-function CP.CastsHidden() return CP.hiddenEvents > 0 and CP.plainCasts == 0 end
+function CP.CastsHidden()
+  if CP.uncertainAt and now() - CP.uncertainAt >= CP.DEBUFF_SECONDS then CP.uncertainAt = nil end
+  return CP.uncertainAt ~= nil
+end
 -- Record the readability test result for the context we're in (only with a target to read).
 function CP.RecordReadability(readable)
   if not (db and hasTarget()) then return end
@@ -140,7 +143,7 @@ function CP.Update()
     if FS.RequestFlash(KEY, "PULSE") then FS.PlaySound(KEY) end
   end
   if row then CP.Paint() end
-  if CP.mode == "casts" and CP.count > 0 then schedule() end
+  if (CP.mode == "casts" and CP.count > 0) or (CP.mode == "none" and CP.uncertainAt) then schedule() end
   return CP.state
 end
 
@@ -176,16 +179,18 @@ function CP.OnSpellcast(unit, _, spellID)
   if unit ~= "player" then return end
   if C.IsSecret(spellID) then
     CP.hiddenEvents = CP.hiddenEvents + 1
+    if hasTarget() then CP.count, CP.lastStack, CP.uncertainAt = 0, nil, now() end
     return CP.Update()
   end
   if CP.CONE[spellID] then
     CP.plainCasts = CP.plainCasts + 1
-    CP.count, CP.lastStack = 0, nil
+    CP.count, CP.lastStack, CP.uncertainAt = 0, nil, nil
   elseif CP.FROSTBOLT[spellID] or CP.LANCE[spellID] then
     CP.plainCasts = CP.plainCasts + 1
     -- Ice Lance only counts when Fingers of Frost was visibly up as it was cast (FoF-empowered)
-    if CP.mode == "casts" and hasTarget() and (CP.FROSTBOLT[spellID] or CP.FingersUp()) then
-      CP.count, CP.lastStack = math.min(CP.MAX, CP.count + 1), now()
+    if hasTarget() and (CP.FROSTBOLT[spellID] or CP.FingersUp()) then
+      if CP.CastsHidden() then CP.uncertainAt = now()
+      elseif CP.mode == "casts" then CP.count, CP.lastStack = math.min(CP.MAX, CP.count + 1), now() end
     end
     if CP.LANCE[spellID] then CP.lit[spellID] = nil end
   else
@@ -194,7 +199,7 @@ function CP.OnSpellcast(unit, _, spellID)
   CP.Update()
 end
 
-function CP.OnTargetChanged() CP.count, CP.lastStack = 0, nil; CP.Update() end
+function CP.OnTargetChanged() CP.count, CP.lastStack, CP.uncertainAt = 0, nil, nil; CP.Update() end
 
 function CP.OnGlow(show, spellID)
   if C.IsSecret(spellID) or not CP.LANCE[spellID] then return end
