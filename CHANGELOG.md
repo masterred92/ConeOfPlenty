@@ -1,3 +1,7 @@
+## 1.0.2
+
+- Clear cast-based Winter’s Chill estimates after hidden casts and resume when the old stacks can no longer remain.
+
 # Changelog
 
 ## 1.0.1 (Nov 20, 2026)
